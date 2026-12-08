@@ -43,3 +43,126 @@ db.posts.updateOne(
 
 // Display updated post
 db.posts.find()
+
+
+// SELECT DATABASE
+use SocialMedia
+
+// CREATE COLLECTION
+db.createCollection("students")
+
+// INSERT MULTIPLE RECORDS
+db.students.insertMany([
+    { rollno: 1, name: "Amit", age: 21, marks: 85, city: "Mumbai" },
+    { rollno: 2, name: "Rahul", age: 23, marks: 65, city: "Pune" },
+    { rollno: 3, name: "Priya", age: 20, marks: 95, city: "Mumbai" },
+    { rollno: 4, name: "Neha", age: 25, marks: 45, city: "Delhi" },
+    { rollno: 5, name: "Karan", age: 22, marks: 75, city: "Pune" }
+])
+
+// DISPLAY ALL RECORDS
+db.students.find()
+
+// DISPLAY ONE RECORD
+db.students.findOne({ name: "Amit" })
+
+// GREATER THAN
+db.students.find({ marks: { $gt: 70 } })
+
+// LESS THAN
+db.students.find({ marks: { $lt: 70 } })
+
+// GREATER THAN OR EQUAL TO
+db.students.find({ marks: { $gte: 75 } })
+
+// LESS THAN OR EQUAL TO
+db.students.find({ marks: { $lte: 75 } })
+
+// NOT EQUAL TO
+db.students.find({ city: { $ne: "Mumbai" } })
+
+// EQUAL TO
+db.students.find({ age: { $eq: 21 } })
+
+// IN OPERATOR
+db.students.find({ city: { $in: ["Mumbai", "Pune"] } })
+
+// NOT IN OPERATOR
+db.students.find({ city: { $nin: ["Mumbai", "Pune"] } })
+
+// AND OPERATOR
+db.students.find({
+    age: { $gt: 20 },
+    marks: { $gt: 70 }
+})
+
+// OR OPERATOR
+db.students.find({
+    $or: [
+        { city: "Mumbai" },
+        { city: "Delhi" }
+    ]
+})
+
+// SORT ASCENDING
+db.students.find().sort({ marks: 1 })
+
+// SORT DESCENDING
+db.students.find().sort({ marks: -1 })
+
+// LIMIT RECORDS
+db.students.find().limit(3)
+
+// SKIP RECORDS
+db.students.find().skip(2)
+
+// DISPLAY SELECTED COLUMNS
+db.students.find({}, { _id: 0, name: 1, marks: 1 })
+
+// COUNT RECORDS
+db.students.countDocuments()
+
+// COUNT WITH CONDITION
+db.students.countDocuments({ marks: { $gt: 70 } })
+
+// DISTINCT VALUES
+db.students.distinct("city")
+
+// UPDATE ONE RECORD
+db.students.updateOne(
+    { name: "Amit" },
+    { $set: { marks: 90 } }
+)
+
+// UPDATE MULTIPLE RECORDS
+db.students.updateMany(
+    { city: "Pune" },
+    { $set: { city: "Mumbai" } }
+)
+
+// INCREMENT MARKS
+db.students.updateOne(
+    { name: "Rahul" },
+    { $inc: { marks: 5 } }
+)
+
+// DELETE ONE RECORD
+db.students.deleteOne({ name: "Neha" })
+
+// DELETE MULTIPLE RECORDS
+db.students.deleteMany({ marks: { $lt: 50 } })
+
+// DISPLAY FINAL RECORDS
+db.students.find()
+
+// SHOW DATABASES
+show dbs
+
+// SHOW COLLECTIONS
+show collections
+
+// DROP COLLECTION
+// db.students.drop()
+
+// DROP DATABASE
+// db.dropDatabase()

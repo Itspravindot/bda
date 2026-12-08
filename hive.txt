@@ -1,0 +1,288 @@
+
+# ==========================================
+# BIG DATA ANALYTICS - HIVE PRACTICAL
+# CLoudera QuickStart
+# ==========================================
+
+# ==========================================
+# 1. START HIVE
+# ==========================================
+
+hive
+
+# ==========================================
+# 2. DATABASE COMMANDS (Inside Hive)
+# ==========================================
+
+SHOW DATABASES;
+
+CREATE DATABASE bda;
+
+USE bda;
+
+SHOW TABLES;
+
+SELECT CURRENT_DATABASE();
+
+# ==========================================
+# 3. CREATE A NORMAL TABLE
+# ==========================================
+
+CREATE TABLE posts (
+    user STRING,
+    post STRING,
+    words BIGINT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+# ==========================================
+# 4. TABLE INFORMATION
+# ==========================================
+
+SHOW TABLES;
+
+DESC posts;
+
+DESCRIBE FORMATTED posts;
+
+# ==========================================
+# 5. CREATE LOCAL FILE
+# EXIT HIVE FIRST
+# ==========================================
+
+QUIT;
+
+pwd
+
+echo "user1,Funny story,1550" > posts.txt
+echo "user2,Learning Hive,1200" >> posts.txt
+echo "user3,Big Data Analytics,1800" >> posts.txt
+echo "user4,Hadoop Tutorial,950" >> posts.txt
+
+cat posts.txt
+
+# ==========================================
+# 6. LOAD DATA INTO HIVE
+# START HIVE AGAIN
+# ==========================================
+
+hive
+
+USE bda;
+
+LOAD DATA LOCAL INPATH '/home/cloudera/posts.txt'
+OVERWRITE INTO TABLE posts;
+
+# Alternative loading command
+
+LOAD DATA LOCAL INPATH '/home/cloudera/posts.txt'
+INTO TABLE posts;
+
+# ==========================================
+# 7. DISPLAY DATA
+# ==========================================
+
+SELECT * FROM posts;
+
+SELECT user FROM posts;
+
+SELECT post FROM posts;
+
+SELECT words FROM posts;
+
+SELECT * FROM posts LIMIT 2;
+
+SELECT DISTINCT user FROM posts;
+
+SELECT COUNT(*) FROM posts;
+
+# ==========================================
+# 8. WHERE, GROUP BY, HAVING, ORDER BY
+# ==========================================
+
+SELECT * FROM posts WHERE words > 1000;
+
+SELECT * FROM posts WHERE user = 'user1';
+
+SELECT user, COUNT(*)
+FROM posts
+GROUP BY user;
+
+SELECT user, COUNT(*)
+FROM posts
+GROUP BY user
+HAVING COUNT(*) > 1;
+
+SELECT * FROM posts ORDER BY words ASC;
+
+SELECT * FROM posts ORDER BY words DESC;
+
+# ==========================================
+# 9. EXTERNAL TABLE
+# ==========================================
+
+CREATE EXTERNAL TABLE posts_ext (
+    user STRING,
+    post STRING,
+    words BIGINT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+LOCATION '/training';
+
+SELECT * FROM posts_ext;
+
+DESC posts_ext;
+
+DESCRIBE FORMATTED posts_ext;
+
+# ==========================================
+# 10. PARTITIONED TABLE
+# ==========================================
+
+CREATE TABLE post1 (
+    user STRING,
+    post STRING,
+    time BIGINT
+)
+PARTITIONED BY (county STRING)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+DESC post1;
+
+LOAD DATA LOCAL INPATH '/home/cloudera/userp-US'
+OVERWRITE INTO TABLE post1
+PARTITION (county='US');
+
+LOAD DATA LOCAL INPATH '/home/cloudera/userp-AUS'
+OVERWRITE INTO TABLE post1
+PARTITION (county='AUS');
+
+SHOW PARTITIONS post1;
+
+SELECT * FROM post1;
+
+SELECT * FROM post1 WHERE county='US';
+
+ALTER TABLE post1 ADD PARTITION (county='UK');
+
+ALTER TABLE post1 DROP PARTITION (county='UK');
+
+# ==========================================
+# 11. BUCKETED TABLE
+# ==========================================
+
+CREATE TABLE post_count (
+    user STRING,
+    count INT
+)
+CLUSTERED BY (user)
+INTO 5 BUCKETS;
+
+SET hive.enforce.bucketing=true;
+
+INSERT OVERWRITE TABLE post_count
+SELECT user, COUNT(post)
+FROM posts
+GROUP BY user;
+
+SELECT * FROM post_count;
+
+DESC post_count;
+
+# ==========================================
+# 12. DESCRIPTIVE ANALYTICS
+# ==========================================
+
+SELECT COUNT(*) FROM posts;
+
+SELECT SUM(words) FROM posts;
+
+SELECT AVG(words) FROM posts;
+
+SELECT MIN(words) FROM posts;
+
+SELECT MAX(words) FROM posts;
+
+# ALL STATISTICS TOGETHER
+
+SELECT
+COUNT(*) AS total_records,
+SUM(words) AS total_words,
+AVG(words) AS average_words,
+MIN(words) AS minimum_words,
+MAX(words) AS maximum_words
+FROM posts;
+
+# ==========================================
+# 13. INSERT COMMANDS
+# ==========================================
+
+INSERT INTO TABLE posts
+VALUES ('user5','Hadoop',2000);
+
+# ==========================================
+# 14. ALTER TABLE COMMANDS
+# ==========================================
+
+ALTER TABLE posts
+RENAME TO posts_new;
+
+ALTER TABLE posts_new
+ADD COLUMNS (country STRING);
+
+ALTER TABLE posts_new
+CHANGE post message STRING;
+
+# ==========================================
+# 15. STRING AND MATHEMATICAL FUNCTIONS
+# ==========================================
+
+SELECT UPPER(user) FROM posts;
+
+SELECT LOWER(user) FROM posts;
+
+SELECT LENGTH(post) FROM posts;
+
+SELECT ROUND(AVG(words),2) FROM posts;
+
+# ==========================================
+# 16. HIVE SETTINGS AND QUERY INFORMATION
+# ==========================================
+
+SET;
+
+SET hive.enforce.bucketing=true;
+
+EXPLAIN SELECT * FROM posts;
+
+DESCRIBE FORMATTED posts;
+
+# ==========================================
+# 17. DELETE TABLES AND DATABASES
+# ==========================================
+
+DROP TABLE posts_ext;
+
+DROP TABLE post_count;
+
+DROP TABLE post1;
+
+DROP TABLE posts;
+
+DROP DATABASE bda;
+
+# Use CASCADE if database contains tables
+
+DROP DATABASE bda CASCADE;
+
+# ==========================================
+# 18. EXIT HIVE
+# ==========================================
+
+QUIT;

@@ -1,0 +1,45 @@
+// Create database
+use SocialMedia
+
+// Create collection
+db.createCollection("posts")
+
+// Insert a post
+db.posts.insertOne({
+    post_id: 1,
+    username: "Pravin",
+    content: "Hello World!",
+    likes: 100,
+    comments: 10
+})
+
+// Display all posts
+db.posts.find()
+
+
+
+// Create database
+use SocialMedia
+
+// Create collection
+db.createCollection("posts")
+
+// Insert a post
+db.posts.insertOne({
+    post_id: 1,
+    username: "Pravin",
+    content: "My First Post",
+    likes: 10
+})
+
+// Display post
+db.posts.find()
+
+// Update post
+db.posts.updateOne(
+    { post_id: 1 },
+    { $set: { content: "My Updated Post", likes: 50 } }
+)
+
+// Display updated post
+db.posts.find()
